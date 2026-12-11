@@ -1,0 +1,9 @@
+build/
+dist/
+encodings/
+*.zip
+*.user
+*.suo
+.vs/
+.vscode/
+CMakeUserPresets.json
