@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Configure CMake
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DTOKENCOUNT_BUILD_TESTS=ON
@@ -54,12 +54,11 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Configure CMake (${{ matrix.arch }})
         run: >
           cmake -B build
-          -G "Visual Studio 17 2022"
           -A ${{ matrix.arch }}
           -DTOKENCOUNT_BUILD_TESTS=OFF
 
@@ -79,7 +78,7 @@ jobs:
           Compress-Archive -Path "dist/TokenCount" -DestinationPath "TokenCount-${{ matrix.arch_label }}.zip" -Force
 
       - name: Upload plugin artifact (${{ matrix.arch_label }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: TokenCount-${{ matrix.arch_label }}
           path: TokenCount-${{ matrix.arch_label }}.zip
@@ -91,13 +90,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download all build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           path: release-artifacts
           merge-multiple: true
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: release-artifacts/*.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" release-artifacts/*.zip --generate-notes

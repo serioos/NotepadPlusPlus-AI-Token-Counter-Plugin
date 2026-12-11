@@ -41,7 +41,7 @@ Push this repository to GitHub and the workflow in `.github/workflows/build.yml`
 ## Local Build (Windows / MSVC)
 
 ```powershell
-cmake -B build -G "Visual Studio 17 2022" -A x64 -DTOKENCOUNT_BUILD_TESTS=OFF
+cmake -B build -A x64 -DTOKENCOUNT_BUILD_TESTS=OFF
 cmake --build build --config Release --target TokenCount --parallel
 cmake -DOUTPUT_DIR=build/Release/encodings -P cmake/download_encodings.cmake
 ```
