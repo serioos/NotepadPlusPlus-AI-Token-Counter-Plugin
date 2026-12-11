@@ -246,7 +246,7 @@ LRESULT TokenPanel::handleMessage(UINT msg, WPARAM wParam, LPARAM lParam) {
         }
 
         default:
-            return DefWindowProcW(hwnd, msg, wParam, lParam);
+            return DefWindowProcW(hwnd_, msg, wParam, lParam);
     }
 }
 
