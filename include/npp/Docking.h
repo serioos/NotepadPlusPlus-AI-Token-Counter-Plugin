@@ -23,6 +23,12 @@
 #define DWS_DF_CONT_BOTTOM (CONT_BOTTOM << 28)
 #define DWS_DF_FLOATING 0x80000000
 
+// Docking Manager WM_NOTIFY codes
+#define DMN_FIRST 1050
+#define DMN_CLOSE (DMN_FIRST + 1)
+#define DMN_DOCK (DMN_FIRST + 2)
+#define DMN_FLOAT (DMN_FIRST + 3)
+
 struct tTbData {
     HWND hClient;                 // Client window handle
     const wchar_t* pszName;       // Name shown in docking tab/title bar

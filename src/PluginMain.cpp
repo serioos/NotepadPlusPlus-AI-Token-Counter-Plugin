@@ -3,7 +3,7 @@
 #include "PluginController.h"
 #include "npp/PluginInterface.h"
 
-BOOL APIENTRY DllMain(HANDLE hModule, DWORD reasonForCall, LPVOID /*lpReserved*/) {
+BOOL APIENTRY DllMain(HANDLE hModule, DWORD reasonForCall, LPVOID lpReserved) {
     switch (reasonForCall) {
         case DLL_PROCESS_ATTACH:
             DisableThreadLibraryCalls(static_cast<HMODULE>(hModule));
@@ -11,7 +11,7 @@ BOOL APIENTRY DllMain(HANDLE hModule, DWORD reasonForCall, LPVOID /*lpReserved*/
             break;
 
         case DLL_PROCESS_DETACH:
-            tokencount::PluginController::instance().onDllDetach();
+            tokencount::PluginController::instance().onDllDetach(lpReserved != nullptr);
             break;
 
         default:

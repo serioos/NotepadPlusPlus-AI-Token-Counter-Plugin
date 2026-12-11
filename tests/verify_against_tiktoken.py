@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cross-verifies TokenCount's C++ BPE tokenizer against OpenAI's official tiktoken."""
 
+import base64
 import os
 import subprocess
 import sys
@@ -21,6 +22,7 @@ TEST_CASES = [
     "Emoji test: 🚀🔥👨‍👩‍👧‍👦🎉✨",
     "<|endoftext|> should be encoded as ordinary text without crashing",
     "a" * 500 + " " + "token " * 200,
+    " " * 200 + "\r\n\r\n" + "!" * 150 + "   ",
 ]
 
 
@@ -32,24 +34,34 @@ def main() -> int:
     cli_path = sys.argv[1]
     enc_dir = sys.argv[2]
 
+    batch_input = "\n".join(
+        base64.b64encode(text.encode("utf-8")).decode("ascii")
+        for text in TEST_CASES
+    ) + "\n"
+
     for enc_name in ("o200k_base", "cl100k_base"):
         vocab_path = os.path.join(enc_dir, f"{enc_name}.tiktoken")
         ref_enc = tiktoken.get_encoding(enc_name)
 
-        for idx, text in enumerate(TEST_CASES):
+        proc = subprocess.run(
+            [cli_path, enc_name, vocab_path, "--batch"],
+            input=batch_input.encode("ascii"),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True,
+        )
+        lines = proc.stdout.decode("utf-8").splitlines()
+        if len(lines) != len(TEST_CASES):
+            print(f"OUTPUT LINE MISMATCH [{enc_name}]: expected {len(TEST_CASES)}, got {len(lines)}")
+            return 1
+
+        for idx, (text, line) in enumerate(zip(TEST_CASES, lines)):
             expected_ids = ref_enc.encode_ordinary(text)
             expected_count = len(expected_ids)
 
-            # Verify exact token IDs
-            proc_ids = subprocess.run(
-                [cli_path, enc_name, vocab_path, "--ids"],
-                input=text.encode("utf-8"),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=True,
-            )
-            raw_out = proc_ids.stdout.decode("utf-8").strip()
-            actual_ids = [int(x) for x in raw_out.split()] if raw_out else []
+            count_str, _, ids_str = line.partition("\t")
+            actual_count = int(count_str.strip())
+            actual_ids = [int(x) for x in ids_str.split()] if ids_str.strip() else []
 
             if actual_ids != expected_ids:
                 print(f"MISMATCH [{enc_name}] case #{idx}: {text!r}")
@@ -57,15 +69,6 @@ def main() -> int:
                 print(f"  actual   ({len(actual_ids)}): {actual_ids[:20]}")
                 return 1
 
-            # Verify fast countTokens() path
-            proc_cnt = subprocess.run(
-                [cli_path, enc_name, vocab_path],
-                input=text.encode("utf-8"),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                check=True,
-            )
-            actual_count = int(proc_cnt.stdout.decode("utf-8").strip())
             if actual_count != expected_count:
                 print(f"COUNT MISMATCH [{enc_name}] case #{idx}: expected {expected_count}, got {actual_count}")
                 return 1

@@ -6,6 +6,7 @@
 #include <string>
 
 #include "BpeTokenizer.h"
+#include "npp/Notepad_plus_msgs.h"
 
 namespace tokencount {
 
@@ -21,25 +22,32 @@ struct PanelDisplayState {
 class TokenPanel {
 public:
     using EncodingChangedCallback = std::function<void(Encoding)>;
+    using VisibilityChangedCallback = std::function<void(bool)>;
 
     TokenPanel() = default;
     ~TokenPanel();
 
-    bool create(HINSTANCE hInst, HWND hParent, Encoding initialEncoding, EncodingChangedCallback onEncodingChanged);
+    bool create(
+        HINSTANCE hInst,
+        HWND hParent,
+        Encoding initialEncoding,
+        EncodingChangedCallback onEncodingChanged,
+        VisibilityChangedCallback onVisibilityChanged);
     void destroy();
 
     HWND hwnd() const { return hwnd_; }
-    bool isVisible() const { return visible_; }
-    void setVisible(bool visible) { visible_ = visible; }
 
     void updateDisplay(const PanelDisplayState& state);
     void setSelectedEncoding(Encoding enc);
+    void updateTheme(HWND hNpp);
 
 private:
     static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
     LRESULT handleMessage(UINT msg, WPARAM wParam, LPARAM lParam);
     void createControls();
+    void computeMetrics();
     void layoutControls(int width, int height);
+    void destroyBrushes();
 
     HINSTANCE hInst_ = nullptr;
     HWND hwnd_ = nullptr;
@@ -53,10 +61,21 @@ private:
     HFONT hFontLarge_ = nullptr;
     HFONT hFontBold_ = nullptr;
 
-    bool visible_ = false;
+    bool darkMode_ = false;
+    NppDarkMode::Colors darkColors_{};
+    HBRUSH hBgBrush_ = nullptr;
+
+    int margin_ = 12;
+    int lineHeight_ = 20;
+    int largeLineHeight_ = 34;
+    int comboHeight_ = 24;
+    int encodingLabelWidth_ = 72;
+
+    bool classRegistered_ = false;
     bool updatingCombo_ = false;
     Encoding initialEncoding_ = Encoding::O200K_BASE;
     EncodingChangedCallback onEncodingChanged_;
+    VisibilityChangedCallback onVisibilityChanged_;
 };
 
 } // namespace tokencount

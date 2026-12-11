@@ -12,14 +12,10 @@ using Sci_PositionU = size_t;
 #define SC_CP_UTF8 65001
 
 // Scintilla messages used by TokenCount
-#define SCI_GETLENGTH 2006
 #define SCI_GETCODEPAGE 2137
-#define SCI_GETSELECTIONSTART 2143
-#define SCI_GETSELECTIONEND 2145
 #define SCI_GETSELTEXT 2161
 #define SCI_GETTEXT 2182
 #define SCI_GETTEXTLENGTH 2183
-#define SCI_GETSELECTIONS 2570
 #define SCI_GETSELECTIONEMPTY 2650
 
 // Scintilla update flags for SCN_UPDATEUI
@@ -28,13 +24,8 @@ using Sci_PositionU = size_t;
 #define SC_UPDATE_V_SCROLL 0x04
 #define SC_UPDATE_H_SCROLL 0x08
 
-// Scintilla modification flags
-#define SC_MOD_INSERTTEXT 0x01
-#define SC_MOD_DELETETEXT 0x02
-
 // Scintilla notification codes
 #define SCN_UPDATEUI 2007
-#define SCN_MODIFIED 2008
 
 struct Sci_NotifyHeader {
     void* hwndFrom;
